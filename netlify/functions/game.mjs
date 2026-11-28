@@ -61,7 +61,7 @@ export default async (req) => {
   if (action === 'host') {
     const next = { ...st, phase: clean(body.phase, 10), q: Number(body.q) };
     if (next.phase === 'question') next.startedAt = Date.now();
-    for (const k of ['a', 'why', 'top', 'total', 'count']) if (k in body) next[k] = body[k]; else delete next[k];
+    for (const k of ['a', 'why', 'top', 'total', 'count', 'key']) if (k in body) next[k] = body[k]; else delete next[k];
     await store.setJSON(`s/${room}`, next);
     return json({ ok: true });
   }

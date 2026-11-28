@@ -3,25 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>מסך מנחה · אתגר הסיום</title>
+<title>מסך מנחה · איזה כלי?</title>
 <link rel="icon" href="../../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="../game.css">
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <img src="../../logo_light.png" alt="Inbal Ariely">
-    <span class="tag" id="tag">מסך מנחה · אתגר הסיום</span>
+<div class="wrap h">
+  <header class="head">
+    <img src="../../logo.png" alt="Inbal Ariely">
+    <span class="t">איזה כלי הייתם בוחרים?</span>
+    <span class="chip" id="where" hidden></span>
     <span class="spacer"></span>
-    <span class="pill" id="players">0 משתתפים</span>
+    <span class="chip" id="players">0 משתתפים</span>
+    <button class="iconbtn" id="mute" type="button" aria-label="השתקה">🔊</button>
   </header>
-  <main id="main"></main>
+  <main id="main" class="wrap" style="padding:0;max-width:none"></main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../questions.js"></script>
+<script src="../fx.js"></script>
 <script>
 (function () {
   // answer key and explanations live only on the host screen
@@ -30,78 +33,89 @@
     { a: 1, why: 'משימה שחוזרת, באותה שיטה ובאותו פורמט, היא בדיוק <b>Skill</b>: ה"איך".' },
     { a: 0, why: '<b>צלם ושאל</b> ב-Gemini: מעלים את התמונה עם + ומבקשים טבלה. ובודקים שמות ותאריכים, כי בכתב יד הוא יכול לטעות.' },
     { a: 2, why: 'עוזר עם תפקיד וידע, לשיחה פתוחה על הרבה נושאים, הוא <b>Gem</b>: ה"מי".' },
+    { a: 3, why: 'המצגת פתוחה מולה. <b>הכוכב</b> ב-Slides יוצר תמונה לשקף, בלי לצאת מהמצגת.' },
+    { a: 0, why: 'ב-<b>Gemini</b> כותבים <b>@</b>, בוחרים את תוכנית העבודה מה-Drive ומבקשים לוח חדש.' },
     { a: 1, why: 'לא כתוב <b>מאיפה עונים</b>. בלי "ענה רק לפי הקבצים המצורפים", הסקיל עלול להשלים פרטים מהידע הכללי שלו.' },
-    { a: 0, why: 'לא כתוב <b>מי אתה ובשביל מי</b>. הסקיל לא יודע אם הוא כותב להורים, למורים או לתלמידים, וזה משנה את כל התשובה.' },
-    { a: 2, why: 'השאלה מצוינת לבדיקת הסקיל, אבל קודם <b>מוחקים את השם ואת הכיתה</b>: "הבן שלי אלרגי לבוטנים..."' },
-    { a: 1, why: '<b>לא מעלים</b>. ציונים עם שמות הם מידע מזהה ורגיש. אפשר לעבוד עם נתונים מצרפיים, בלי שמות.' },
+    { a: 0, why: 'לא כתוב <b>מי אתה ובשביל מי</b>. הסקיל לא יודע אם הוא כותב להורים, למורים או לתלמידים.' },
   ];
-  const SECONDS = 20, API = '/api/game';
-  const JOIN_URL = location.origin + '/game/';
-  const main = document.getElementById('main'), tag = document.getElementById('tag'), playersEl = document.getElementById('players');
-  let room = '', secret = '', q = -1, phase = 'start', timer = null, poll = null, left = SECONDS, res = { players: [], answers: [] };
-
+  const SECONDS = 20, API = '/api/game', JOIN_URL = location.origin + '/game/';
+  const $ = id => document.getElementById(id), main = $('main');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const plain = s => s.replace(/<[^>]+>/g, '');
+  let room = '', secret = '', q = -1, phase = 'start', timer = null, poll = null, left = SECONDS, res = { players: [], answers: [] }, step = 0, ranked = [];
+
+  $('mute').onclick = () => { FX.setMuted(!FX.muted()); $('mute').textContent = FX.muted() ? '🔇' : '🔊'; };
+  $('mute').textContent = FX.muted() ? '🔇' : '🔊';
+
   async function api(action, extra = {}) {
     const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, room, secret, ...extra }) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'שגיאה'); return j;
   }
-  const pts = ms => Math.round(500 + Math.max(0, 500 - ms / 40)); // 1000 for an instant answer, 500 at 20s
-  function scores() {
-    const s = Object.fromEntries(res.players.map(p => [p.pid, { name: p.name, score: 0, right: 0 }]));
-    res.answers.forEach(a => { if (s[a.pid] && a.q <= q && KEY[a.q] && a.choice === KEY[a.q].a) { s[a.pid].score += pts(a.ms); s[a.pid].right++; } });
+  const pts = ms => Math.round(500 + Math.max(0, 500 - ms / 40)); // 1000 for an instant answer, 500 at 20 seconds
+  function scores(upto) {
+    const s = Object.fromEntries(res.players.map(p => [p.pid, { pid: p.pid, name: p.name, score: 0, right: 0 }]));
+    res.answers.forEach(a => { if (s[a.pid] && a.q <= upto && KEY[a.q] && a.choice === KEY[a.q].a) { s[a.pid].score += pts(a.ms); s[a.pid].right++; } });
     return Object.values(s).sort((x, y) => y.score - x.score);
   }
   async function refresh() {
     try { res = await api('results'); } catch (e) { return; }
-    playersEl.textContent = res.players.length + ' משתתפים';
+    $('players').textContent = res.players.length + ' משתתפים';
     if (phase === 'lobby') {
-      document.getElementById('names').innerHTML = res.players.map(p => `<span>${esc(p.name)}</span>`).join('') || '<span class="muted" style="background:none">עוד אין משתתפים</span>';
-      document.getElementById('start').disabled = !res.players.length;
+      $('names').innerHTML = res.players.map(p => `<span>${esc(p.name)}</span>`).join('') || '<span class="muted" style="background:none;box-shadow:none">עוד אין משתתפים</span>';
+      $('start').disabled = !res.players.length;
     }
     if (phase === 'question') {
       const n = res.answers.filter(a => a.q === q).length;
-      document.getElementById('count').textContent = `ענו ${n} מתוך ${res.players.length}`;
+      $('count').textContent = `ענו ${n} מתוך ${res.players.length}`;
       if (res.players.length && n >= res.players.length) reveal();
     }
   }
   function startPoll(ms) { clearInterval(poll); poll = setInterval(refresh, ms); refresh(); }
+  const optHtml = (it) => `<div class="opts">${it.o.map((o, k) => `<div class="opt" data-k="${k}" style="--oc:${o.c}"><span class="fill"></span><span class="ic">${esc(o.icon)}</span><span class="lb"><bdi>${esc(o.label)}</bdi></span><span class="n"></span></div>`).join('')}</div>`;
 
-  // ---- screens ----
   function startScreen() {
-    tag.textContent = 'מסך מנחה · אתגר הסיום';
-    main.innerHTML = `<section class="hero pop"><h1>Gem, Skill או כוכב?</h1>
-      <p>8 שאלות. כל משתתף עונה מהטלפון או מהמחשב, ואת רואה כאן את התשובות ואת טבלת המובילים.</p>
-      <button class="big" id="create" type="button">פתיחת חדר</button><p class="err" id="err"></p></section>`;
-    document.getElementById('create').onclick = async () => {
-      try { const j = await api('create'); room = j.room; secret = j.secret; try { sessionStorage.setItem('quiz-host', JSON.stringify({ room, secret })); } catch (e) {} lobby(); }
-      catch (e) { document.getElementById('err').textContent = e.message; }
+    $('where').hidden = true;
+    main.innerHTML = `<section class="title in" style="padding-block:40px">
+      <h1>איזה כלי הייתם בוחרים?</h1>
+      <p>אתגר הסיום של מפגש 3: 8 תרחישים מבית הספר. כל אחד עונה מהטלפון, ובסוף עולים לפודיום.</p>
+      <button class="btn" id="create" type="button">פתיחת חדר</button><p class="err" id="err"></p></section>`;
+    $('create').onclick = async () => {
+      FX.unlock();
+      try { const j = await api('create'); room = j.room; secret = j.secret; lobby(); }
+      catch (e) { $('err').textContent = e.message; }
     };
   }
   function lobby() {
-    phase = 'lobby'; tag.textContent = `חדר ${room} · מחכים למשתתפים`;
-    main.innerHTML = `<section class="hero pop">
+    phase = 'lobby'; $('where').hidden = false; $('where').textContent = 'חדר ' + room;
+    main.innerHTML = `<section class="title in">
       <div class="join"><div id="qr"></div>
-        <div style="display:grid;gap:8px;justify-items:center"><span class="muted">נכנסים לכתובת</span><span class="url">${esc(JOIN_URL.replace(/^https?:\/\//, ''))}</span><span class="muted">וכותבים את הקוד</span><span class="code">${room}</span></div></div>
+        <div style="display:grid;gap:6px;justify-items:center"><span class="muted">נכנסים לכתובת</span><span class="url">${esc(JOIN_URL.replace(/^https?:\/\//, ''))}</span><span class="muted">וכותבים את הקוד</span><span class="code">${room}</span></div></div>
       <div class="names" id="names"></div>
-      <button class="big" id="start" type="button" disabled>מתחילים</button></section>`;
-    try { new QRCode(document.getElementById('qr'), { text: JOIN_URL + '?room=' + room, width: 190, height: 190 }); } catch (e) { document.getElementById('qr').hidden = true; }
-    document.getElementById('start').onclick = () => question(0);
+      <button class="btn" id="start" type="button" disabled>מתחילים</button></section>`;
+    try { new QRCode($('qr'), { text: JOIN_URL + '?room=' + room, width: 200, height: 200 }); } catch (e) { $('qr').hidden = true; }
+    $('start').onclick = () => question(0);
     startPoll(2000);
   }
   async function question(i) {
     q = i; phase = 'question'; left = SECONDS;
     const it = QUIZ[q];
-    tag.textContent = `${it.r} · שאלה ${q + 1} מתוך ${QUIZ.length} · חדר ${room}`;
-    main.innerHTML = `<section class="q pop"><span class="kind">${esc(it.r)}</span><h2>${esc(it.q)}</h2>${it.quote ? `<div class="quote">${esc(it.quote)}</div>` : ''}</section>
-      <div class="opts">${it.o.map((o, k) => `<div class="opt" data-k="${k}"><span class="fill"></span><span class="k">${k + 1}</span><span class="e">${/[א-ת0-9]/.test(o[0]) ? '' : o[0]}</span><span class="t">${esc(o[1])}</span><span class="n"></span></div>`).join('')}</div>
-      <div class="bar"><span class="timer" id="timer">${SECONDS}</span><span class="muted" id="count">ענו 0</span><span class="spacer"></span><button class="ghost" id="show" type="button">להראות תשובה</button></div>
-      <div class="reveal" id="reveal" hidden></div>
-      <div class="bar" id="nextbar" hidden><span class="spacer"></span><button class="big" id="next" type="button">${q === QUIZ.length - 1 ? 'לתוצאות' : 'השאלה הבאה'}</button></div>`;
-    document.getElementById('show').onclick = reveal;
-    document.getElementById('next').onclick = () => q === QUIZ.length - 1 ? end() : question(q + 1);
+    $('where').textContent = `חדר ${room} · ${q + 1}/${QUIZ.length}`;
+    main.innerHTML = `<section class="scard in"><div class="meta"><span>תרחיש ${q + 1} מתוך ${QUIZ.length}</span><span>·</span><span>${esc(it.round)}</span></div>
+        <div class="role">${esc(it.role)}</div><div class="text">${esc(it.text)}</div>${it.quote ? `<div class="quote">${esc(it.quote)}</div>` : ''}</section>
+      ${optHtml(it)}
+      <div class="bar"><span class="timer" id="timer">${SECONDS}</span><span class="chip" id="count">ענו 0</span><span class="spacer"></span><button class="btn ghost" id="show" type="button">להראות תשובה</button></div>
+      <div class="why" id="why" hidden></div>
+      <div class="bar" id="nextbar" hidden><span class="spacer"></span><button class="btn" id="next" type="button">${q === QUIZ.length - 1 ? 'לפודיום 🏆' : 'התרחיש הבא'}</button></div>`;
+    $('show').onclick = reveal;
+    $('next').onclick = () => q === QUIZ.length - 1 ? podium() : question(q + 1);
     try { await api('host', { phase: 'question', q }); } catch (e) {}
     clearInterval(timer);
-    timer = setInterval(() => { left--; const t = document.getElementById('timer'); if (!t) return; t.textContent = Math.max(left, 0); t.classList.toggle('low', left <= 5); if (left <= 0) reveal(); }, 1000);
+    timer = setInterval(() => {
+      left--; const t = $('timer'); if (!t) return;
+      t.textContent = Math.max(left, 0); t.classList.toggle('low', left <= 5);
+      if (left > 0 && left <= 5) FX.tick();
+      if (left <= 0) reveal();
+    }, 1000);
     startPoll(1500);
   }
   async function reveal() {
@@ -110,33 +124,52 @@
     const k = KEY[q], ans = res.answers.filter(a => a.q === q), total = Math.max(ans.length, 1);
     document.querySelectorAll('.opt').forEach(el => {
       const n = ans.filter(a => a.choice === +el.dataset.k).length;
-      el.querySelector('.n').textContent = n;
-      el.querySelector('.fill').style.width = (n / total * 100) + '%';
+      el.querySelector('.n').textContent = n; el.querySelector('.fill').style.width = (n / total * 100) + '%';
       el.classList.add(+el.dataset.k === k.a ? 'right' : 'dim');
     });
     const right = ans.filter(a => a.choice === k.a).length;
-    const top = scores().slice(0, 3).filter(s => s.score > 0);
-    document.getElementById('reveal').innerHTML = `${k.why}<br><span class="muted">${right} מתוך ${ans.length} ענו נכון.${top.length ? ' מובילים: ' + top.map(s => esc(s.name)).join(' · ') : ''}</span>`;
-    document.getElementById('reveal').hidden = false; document.getElementById('nextbar').hidden = false; document.getElementById('show').hidden = true;
+    const top = scores(q).slice(0, 3).filter(s => s.score > 0);
+    $('why').innerHTML = `${k.why}<br><span class="muted">${right} מתוך ${ans.length} ענו נכון.${top.length ? ' מובילים כרגע: ' + top.map(s => esc(s.name)).join(' · ') : ''}</span>`;
+    $('why').hidden = false; $('nextbar').hidden = false; $('show').hidden = true;
+    FX.chime(right * 2 >= ans.length);
     try { await api('host', { phase: 'reveal', q, a: k.a, why: k.why }); } catch (e) {}
   }
-  async function end() {
-    phase = 'end'; clearInterval(poll); await refresh();
-    const sc = scores(), top = sc.slice(0, 5);
-    const all = res.answers.length, right = res.answers.filter(a => KEY[a.q] && a.choice === KEY[a.q].a).length;
-    tag.textContent = `סוף האתגר · חדר ${room}`;
-    main.innerHTML = `<section class="hero pop"><h1>טבלת המובילים</h1>
-      <ol class="board">${top.map((s, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(s.name)}</span><span class="pt">${s.score}</span></li>`).join('') || '<li>אין תוצאות</li>'}</ol>
-      <p>${all ? Math.round(right / all * 100) : 0}% מהתשובות של הקבוצה היו נכונות.</p>
-      <p><b style="color:#fff">ועכשיו:</b> איזו משימה שחוזרת אצלכם כל שבוע תעבור מעכשיו לסקיל? כתבו בצ'אט.</p>
-      <button class="ghost" id="again" type="button">חדר חדש</button></section>`;
-    document.getElementById('again').onclick = () => { room = ''; secret = ''; q = -1; phase = 'start'; startScreen(); };
-    try { await api('host', { phase: 'end', q, top: top.map(s => ({ name: s.name, score: s.score })), total: QUIZ.length }); } catch (e) {}
+
+  // ---- podium: reveal 3rd, then 2nd, then 1st ----
+  async function podium() {
+    phase = 'podium'; clearInterval(poll); await refresh();
+    ranked = scores(QUIZ.length - 1); step = 0;
+    $('where').textContent = `חדר ${room} · פודיום`;
+    const slot = (p, cls, medal) => { const s = ranked[p - 1]; return `<div class="step ${cls}" id="st${p}">${s ? `<div class="medal">${medal}</div><div class="who">${esc(s.name)}</div><div class="pts">${s.score} נקודות · ${s.right}/${QUIZ.length}</div>` : '<div class="who muted">—</div>'}<div class="block">${p}</div></div>`; };
+    main.innerHTML = `<section class="title in"><h1>ומי על הפודיום?</h1></section>
+      <div class="podium">${slot(2, 'p2', '🥈')}${slot(1, 'p1', '🥇')}${slot(3, 'p3', '🥉')}</div>
+      <ol class="rest" id="rest" hidden start="4">${ranked.slice(3, 10).map((s, i) => `<li><span class="rk">${i + 4}</span><span class="nm">${esc(s.name)}</span><span>${s.score}</span></li>`).join('')}</ol>
+      <div class="bar" style="justify-content:center"><button class="btn" id="go" type="button">חושפים את המקום השלישי</button></div>`;
+    $('go').onclick = advance;
+    try { await api('host', { phase: 'podium', q: QUIZ.length - 1 }); } catch (e) {}
+  }
+  async function advance() {
+    const go = $('go');
+    if (step === 0) { $('st3').classList.add('show'); FX.chime(false); go.textContent = 'חושפים את המקום השני'; }
+    else if (step === 1) { $('st2').classList.add('show'); FX.chime(true); go.textContent = 'ובמקום הראשון...'; }
+    else if (step === 2) {
+      go.disabled = true; FX.drumroll(2.2);
+      await new Promise(r => setTimeout(r, 2300));
+      $('st1').classList.add('show'); FX.celebrate();
+      $('rest').hidden = !ranked.slice(3).length;
+      go.disabled = false; go.textContent = 'עוד קונפטי 🎉';
+      const all = res.answers.length, right = res.answers.filter(a => KEY[a.q] && a.choice === KEY[a.q].a).length;
+      try { await api('host', { phase: 'end', q: QUIZ.length - 1, total: QUIZ.length, count: all ? Math.round(right / all * 100) : 0,
+        top: ranked.slice(0, 3).map(s => ({ pid: s.pid, name: s.name, score: s.score })), key: KEY.map(k => ({ a: k.a, why: plain(k.why) })) }); } catch (e) {}
+    } else { FX.celebrate(); }
+    step++;
   }
   document.addEventListener('keydown', e => {
     if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.target.tagName === 'BUTTON') return; // the focused button handles it
     if (phase === 'question') { e.preventDefault(); reveal(); }
-    else if (phase === 'reveal') { e.preventDefault(); document.getElementById('next').click(); }
+    else if (phase === 'reveal') { e.preventDefault(); $('next').click(); }
+    else if (phase === 'podium') { e.preventDefault(); $('go').click(); }
   });
   startScreen();
 })();

@@ -3,108 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>אתגר הסיום · מפגש 3</title>
+<title>איזה כלי הייתם בוחרים?</title>
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Assistant:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="game.css">
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <img src="../logo_light.png" alt="Inbal Ariely">
-    <span class="tag" id="tag">אתגר הסיום · מפגש 3</span>
+<div class="wrap p">
+  <header class="head">
+    <img src="../logo.png" alt="Inbal Ariely">
     <span class="spacer"></span>
-    <span class="pill" id="me" hidden></span>
+    <span class="chip" id="me" hidden></span>
   </header>
-  <main id="main"></main>
+  <main id="main" style="display:grid;gap:16px"></main>
 </div>
 <script src="questions.js"></script>
+<script src="fx.js"></script>
 <script>
 (function () {
-  const API = '/api/game', main = document.getElementById('main'), tag = document.getElementById('tag'), me = document.getElementById('me');
+  const API = '/api/game', main = document.getElementById('main'), me = document.getElementById('me');
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let room = '', pid = '', name = '', poll = null, view = '', picks = {}, right = 0;
+  let room = '', pid = '', name = '', poll = null, view = '', picks = {};
 
   async function api(body) {
     const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'שגיאה'); return j;
   }
+  function save() { store.set('quiz-' + room, JSON.stringify({ pid, name, picks })); }
 
   function joinScreen() {
     const qsRoom = new URLSearchParams(location.search).get('room') || '';
-    main.innerHTML = `<section class="hero pop"><h1>Gem, Skill או כוכב?</h1>
-      <p>אתגר הסיום של מפגש 3. כותבים את הקוד שעל המסך ושם, ומחכים לשאלה הראשונה.</p>
-      <form class="card" id="f" autocomplete="off">
-        <input class="field" id="room" inputmode="numeric" maxlength="4" placeholder="קוד החדר" value="${esc(qsRoom)}" aria-label="קוד החדר">
-        <input class="field" id="name" maxlength="24" placeholder="השם שלכם" aria-label="השם שלכם">
-        <button class="big" type="submit">נכנסים</button>
-        <span class="err" id="err"></span>
-      </form></section>`;
+    main.innerHTML = `<section class="title in"><h1>איזה כלי הייתם בוחרים?</h1>
+      <p>8 תרחישים מבית הספר. לכל אחד בוחרים את הכלי המתאים, ובסוף נראה מי על הפודיום.</p></section>
+      <form class="panel in" id="f" autocomplete="off">
+        <input class="inp" id="room" inputmode="numeric" maxlength="4" placeholder="קוד החדר (4 ספרות)" value="${esc(qsRoom)}" aria-label="קוד החדר">
+        <input class="inp" id="name" maxlength="24" placeholder="השם שיופיע בפודיום" aria-label="השם שלכם">
+        <button class="btn" type="submit">נכנסים ←</button>
+        <p class="err" id="err"></p>
+      </form>`;
     (qsRoom ? document.getElementById('name') : document.getElementById('room')).focus();
     document.getElementById('f').onsubmit = async e => {
       e.preventDefault();
-      const r = document.getElementById('room').value.replace(/\D/g, ''), n = document.getElementById('name').value.trim();
-      const err = document.getElementById('err');
+      const r = document.getElementById('room').value.replace(/\D/g, ''), n = document.getElementById('name').value.trim(), err = document.getElementById('err');
       if (r.length !== 4) return err.textContent = 'קוד החדר הוא 4 ספרות';
       if (!n) return err.textContent = 'כתבו שם';
-      try { const j = await api({ action: 'join', room: r, name: n }); room = r; pid = j.pid; name = j.name; store.set('quiz-' + room, JSON.stringify({ pid, name, picks: {}, right: 0 })); try { history.replaceState(null, '', '?room=' + room); } catch (x) {} start(); }
-      catch (x) { err.textContent = x.message; }
+      try {
+        const j = await api({ action: 'join', room: r, name: n });
+        room = r; pid = j.pid; name = j.name; picks = {}; save();
+        try { history.replaceState(null, '', '?room=' + room); } catch (x) {}
+        start();
+      } catch (x) { err.textContent = x.message; }
     };
   }
-
-  function save() { store.set('quiz-' + room, JSON.stringify({ pid, name, picks, right })); }
-  function start() {
-    me.hidden = false; me.textContent = name;
-    clearInterval(poll); poll = setInterval(tick, 1500); tick();
-  }
+  function start() { me.hidden = false; me.textContent = name; clearInterval(poll); poll = setInterval(tick, 1500); tick(); }
   async function tick() {
     let st; try { st = await api({ action: 'state', room }); } catch (e) { return; }
-    const key = st.phase + ':' + st.q;
-    if (key === view) return; view = key;
-    if (st.phase === 'lobby') wait('נכנסתם! מחכים שהמנחה תתחיל.');
+    const key = st.phase + ':' + st.q; if (key === view) return; view = key;
+    if (st.phase === 'lobby') wait('🙌', 'נכנסתם!', 'מחכים שהמנחה תתחיל.');
     else if (st.phase === 'question') question(st.q);
     else if (st.phase === 'reveal') reveal(st);
+    else if (st.phase === 'podium') wait('👀', 'תסתכלו על המסך', 'עוד רגע נראה מי על הפודיום...');
     else if (st.phase === 'end') end(st);
   }
-  function wait(msg) { tag.textContent = 'אתגר הסיום · חדר ' + room; main.innerHTML = `<section class="hero pop"><h1>${esc(name)}</h1><p>${esc(msg)}</p></section>`; }
+  function wait(emoji, h, p) { main.innerHTML = `<section class="title in" style="padding-block:30px"><div class="big-emoji">${emoji}</div><h1 style="font-size:32px">${esc(h)}</h1><p>${esc(p)}</p></section>`; }
+  function card(it, q) {
+    return `<section class="scard in"><div class="meta"><span>תרחיש ${q + 1} מתוך ${QUIZ.length}</span></div><div class="role">${esc(it.role)}</div><div class="text">${esc(it.text)}</div>${it.quote ? `<div class="quote">${esc(it.quote)}</div>` : ''}</section>`;
+  }
   function options(it, mark) {
-    return `<div class="opts">${it.o.map((o, k) => `<button class="opt ${mark ? mark(k) : ''}" type="button" data-k="${k}" ${mark ? 'disabled' : ''}><span class="k">${k + 1}</span><span class="e">${/[א-ת0-9]/.test(o[0]) ? '' : o[0]}</span><span class="t">${esc(o[1])}</span></button>`).join('')}</div>`;
+    return `<div class="opts">${it.o.map((o, k) => `<button class="opt ${mark ? mark(k) : ''}" type="button" data-k="${k}" style="--oc:${o.c}" ${mark ? 'disabled' : ''}><span class="ic">${esc(o.icon)}</span><span class="lb"><bdi>${esc(o.label)}</bdi></span></button>`).join('')}</div>`;
   }
   function question(q) {
     const it = QUIZ[q]; if (!it) return;
-    tag.textContent = `${it.r} · ${q + 1}/${QUIZ.length}`;
-    if (picks[q] !== undefined) return wait('התשובה נקלטה. מחכים לכולם...');
-    main.innerHTML = `<section class="q pop"><span class="kind">${esc(it.r)}</span><h2>${esc(it.q)}</h2>${it.quote ? `<div class="quote">${esc(it.quote)}</div>` : ''}</section>${options(it)}<p class="err" id="err"></p>`;
+    if (picks[q] !== undefined) return wait('✓', 'נבחר!', 'מחכים לכולם...');
+    main.innerHTML = card(it, q) + options(it) + '<p class="err" id="err"></p>';
     main.querySelectorAll('button.opt').forEach(b => b.onclick = async () => {
-      main.querySelectorAll('button.opt').forEach(x => x.disabled = true); b.classList.add('mine');
-      try { await api({ action: 'answer', room, pid, q, choice: +b.dataset.k }); picks[q] = +b.dataset.k; save(); wait('התשובה נקלטה. מחכים לכולם...'); }
+      main.querySelectorAll('button.opt').forEach(x => x.disabled = true); b.classList.add('sel');
+      try { await api({ action: 'answer', room, pid, q, choice: +b.dataset.k }); picks[q] = +b.dataset.k; save(); setTimeout(() => wait('✓', 'נבחר!', 'מחכים לכולם...'), 350); }
       catch (e) { document.getElementById('err').textContent = e.message; }
     });
   }
   function reveal(st) {
     const it = QUIZ[st.q]; if (!it) return;
     const mine = picks[st.q], ok = mine === st.a;
-    if (ok && !picks['r' + st.q]) { right++; picks['r' + st.q] = 1; save(); }
-    main.innerHTML = `<section class="hero pop" style="padding-block:4px"><h1>${mine === undefined ? 'לא הספקתם הפעם' : ok ? 'נכון! ✔' : 'לא הפעם ✘'}</h1></section>
-      ${options(it, k => k === st.a ? 'right' : k === mine ? 'wrong' : 'dim')}
-      <div class="reveal">${st.why || ''}</div>`;
+    main.innerHTML = `<section class="title in"><div class="big-emoji">${mine === undefined ? '⏱️' : ok ? '🎉' : '🤔'}</div><h1 style="font-size:30px">${mine === undefined ? 'לא הספקתם הפעם' : ok ? 'נכון!' : 'לא הפעם'}</h1></section>
+      ${options(it, k => k === st.a ? 'right' : k === mine ? 'wrong' : 'dim')}<div class="why">${st.why || ''}</div>`;
+    if (ok) FX.confetti({ count: 90, duration: 1800 });
+  }
+  function band(s, t) {
+    const r = t ? s / t : 0;
+    if (s === t && t) return 'מושלם! 🏆 שליטה מלאה בכלים';
+    if (r >= .7) return 'כל הכבוד! 👏 תחושת כיוון מצוינת';
+    if (r >= .4) return 'יפה מאוד! 💪 עוד קצת תרגול וזה בכיס';
+    return 'הכי טוב ללמוד דרך משחק 🌱 עכשיו ברור יותר מתי כל כלי';
   }
   function end(st) {
-    tag.textContent = 'סוף האתגר';
-    const top = st.top || [], rank = top.findIndex(t => t.name === name);
-    main.innerHTML = `<section class="hero pop"><h1>${right} מתוך ${st.total || QUIZ.length}</h1>
-      <p>${rank >= 0 ? `מקום ${rank + 1} בטבלה! ` : ''}תודה ששיחקתם.</p>
-      <ol class="board">${top.map((s, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(s.name)}</span><span class="pt">${s.score}</span></li>`).join('')}</ol>
-      <p>איזו משימה שחוזרת אצלכם כל שבוע תעבור מעכשיו לסקיל? כתבו בצ'אט.</p></section>`;
     clearInterval(poll);
+    const key = st.key || [], total = st.total || QUIZ.length;
+    const right = key.filter((k, i) => picks[i] === k.a).length;
+    const place = (st.top || []).findIndex(t => t.pid === pid) + 1;
+    const PL = { 1: ['🥇', 'מקום ראשון', 'g1'], 2: ['🥈', 'מקום שני', 'g2'], 3: ['🥉', 'מקום שלישי', 'g3'] }[place];
+    main.innerHTML = `<span class="look">תסתכלו על המסך 👀</span>
+      <section class="hero in"><div class="nm">${esc(name)}</div><div class="sc"><b>${right}</b><span>/${total}</span></div><div class="ln">${esc(band(right, total))}</div>
+        ${PL ? `<div class="place ${PL[2]}">${PL[0]} ${PL[1]} בפודיום!</div>` : ''}</section>
+      <h3 style="margin:6px 0 0">התשובות שלך</h3>
+      <ol class="fb">${QUIZ.map((it, i) => {
+        const k = key[i] || {}, mine = picks[i], ok = mine === k.a, mo = it.o[mine], so = it.o[k.a];
+        return `<li class="${ok ? 'ok' : ''}"><div class="fh"><span class="mk">${ok ? '✓' : '✗'}</span><span>${esc(it.role)}</span></div>
+          <div class="fa">התשובה שלך: ${mo ? `${esc(mo.icon)} <bdi>${esc(mo.label)}</bdi>` : '<span class="muted">לא נבחר</span>'}</div>
+          ${ok || !so ? '' : `<div class="fs">המומלץ: ${esc(so.icon)} <bdi>${esc(so.label)}</bdi></div>`}
+          ${k.why ? `<div class="fw">${esc(k.why)}</div>` : ''}</li>`;
+      }).join('')}</ol>`;
+    if (PL) FX.confetti({ count: 200, duration: 3500 });
   }
 
-  // resume after a refresh
   const qsRoom = new URLSearchParams(location.search).get('room');
-  if (qsRoom) { try { const s = JSON.parse(store.get('quiz-' + qsRoom) || 'null'); if (s && s.pid) { room = qsRoom; pid = s.pid; name = s.name; picks = s.picks || {}; right = s.right || 0; return start(); } } catch (e) {} }
+  if (qsRoom) { try { const s = JSON.parse(store.get('quiz-' + qsRoom) || 'null'); if (s && s.pid) { room = qsRoom; pid = s.pid; name = s.name; picks = s.picks || {}; start(); return; } } catch (e) {} }
   joinScreen();
 })();
 </script>
