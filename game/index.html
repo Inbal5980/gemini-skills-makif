@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>אתגר הסיום · מפגש 3</title>
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: one full-screen stage for screen-sharing in Zoom. Top bar (logo, round, score), a big question card, 4 big answer tiles, reveal panel. */
+:root {
+  --bg: #15123A; --stage: #1E1B4B; --card: #FFFFFF; --ink: #1E1B4B; --muted: #5B5A7A; --band-muted: #B9C2E8;
+  --violet: #7968FF; --cyan: #72D4FF; --ok: #1E8E5A; --ok-soft: #E6F6EE; --no: #C0392B; --no-soft: #FDECEA; --line: #DCD8FF;
+  --display: "Rubik", "Assistant", Arial, sans-serif; --body: "Assistant", "Rubik", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: radial-gradient(1200px 700px at 85% -10%, #3A2E9E 0%, transparent 60%), var(--bg); color: #fff; font-family: var(--body); direction: rtl; padding-top: env(safe-area-inset-top, 0px); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 10px; }
+.app { min-height: 100%; display: grid; grid-template-rows: auto 1fr auto; max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; align-items: center; gap: 14px; padding-block: 16px; flex-wrap: wrap; }
+.top img { height: 30px; }
+.round { font-family: var(--display); font-weight: 700; color: var(--cyan); font-size: 15px; letter-spacing: .04em; }
+.spacer { flex: 1; }
+.score { font-family: var(--display); font-weight: 800; font-size: 20px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 6px 16px; font-variant-numeric: tabular-nums; }
+.prog { height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: linear-gradient(270deg, var(--cyan), var(--violet)); transition: width .3s; }
+main { display: grid; align-content: center; gap: 20px; padding-block: 18px; min-width: 0; }
+
+/* intro / end */
+.hero { text-align: center; display: grid; gap: 18px; justify-items: center; }
+.hero h1 { font-family: var(--display); font-size: clamp(34px, 6vw, 64px); margin: 0; line-height: 1.1; font-weight: 800; }
+.hero p { margin: 0; color: var(--band-muted); font-size: clamp(17px, 2.2vw, 22px); max-width: 52ch; }
+.rounds { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.rounds span { border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 10px 16px; font-weight: 600; }
+.rounds b { color: var(--cyan); font-family: var(--display); margin-inline-end: 6px; }
+.big { background: var(--violet); color: #fff; border: none; border-radius: 999px; padding: 14px 34px; font-family: var(--display); font-weight: 800; font-size: 22px; box-shadow: 0 10px 30px -10px rgba(121,104,255,.8); }
+.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 10px 22px; font-weight: 700; }
+
+/* question */
+.q { background: var(--card); color: var(--ink); border-radius: 22px; padding: clamp(18px, 3vw, 32px); display: grid; gap: 10px; }
+.q .kind { font-family: var(--display); font-weight: 700; color: var(--violet); font-size: 15px; }
+.q h2 { font-family: var(--display); font-size: clamp(22px, 3.4vw, 36px); line-height: 1.3; margin: 0; text-wrap: balance; }
+.q .quote { background: #F3F1FF; border-radius: 12px; padding: 10px 14px; font-size: clamp(17px, 2.2vw, 22px); }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .opts { grid-template-columns: 1fr; } }
+.opt { background: rgba(255,255,255,.06); border: 2px solid rgba(255,255,255,.18); color: #fff; border-radius: 18px; padding: 16px 18px; text-align: start; display: flex; align-items: center; gap: 14px; font-size: clamp(18px, 2.3vw, 24px); font-weight: 700; min-height: 74px; transition: transform .12s, border-color .2s, background .2s; }
+.opt:hover:not([disabled]) { border-color: var(--cyan); transform: translateY(-2px); }
+.opt .k { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.12); font-family: var(--display); font-size: 18px; }
+.opt .e { font-size: 28px; }
+.opt.right { background: var(--ok); border-color: var(--ok); }
+.opt.wrong { background: var(--no); border-color: var(--no); }
+.opt.dim { opacity: .45; }
+.opt[disabled] { cursor: default; }
+
+.bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.timer { font-family: var(--display); font-weight: 800; font-size: 28px; min-width: 3ch; font-variant-numeric: tabular-nums; color: var(--cyan); }
+.timer.low { color: #FFB4AC; }
+.reveal { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 16px 20px; font-size: clamp(17px, 2.1vw, 21px); line-height: 1.55; }
+.reveal b { color: var(--cyan); }
+.hint { color: var(--band-muted); font-size: 14px; }
+footer { padding-block: 10px 18px; color: var(--band-muted); font-size: 13px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+kbd { border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 0 6px; font-family: inherit; }
+@keyframes pop { from { transform: scale(.96); opacity: .4; } to { transform: none; opacity: 1; } }
+.pop { animation: pop .25s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } .opt { transition: none; } }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img src="../logo_light.png" alt="Inbal Ariely">
+    <span class="round" id="round">אתגר הסיום</span>
+    <span class="spacer"></span>
+    <span class="score" id="score" aria-live="polite">0 נקודות</span>
+  </header>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+
+  <main id="main"></main>
+
+  <footer>
+    <span>מפגש 3 · Gemini, Skills והכוכב · מקיף י'</span>
+    <span>מקשים: <kbd>1</kbd>–<kbd>4</kbd> בחירה · <kbd>רווח</kbd> המשך</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const TOOLS = [['✦', 'Gemini עם קובץ או צילום'], ['🧩', 'Skill'], ['💎', 'Gem'], ['⭐', 'הכוכב בתוך הקובץ']];
+  const RECIPE = [['1', 'מי אתה ובשביל מי'], ['2', 'מאיפה עונים'], ['3', 'כללים: טון, אורך, מה אסור'], ['4', 'סיום קבוע ("חסר:")']];
+  const YESNO = [['✅', 'מעלים'], ['⛔', 'לא מעלים'], ['✂️', 'מעלים אחרי שמוחקים פרטים מזהים']];
+  const Q = [
+    // round 1: which tool
+    { r: 1, kind: 'איזה כלי?', q: 'רכזת השכבה פתחה את הפרוטוקול של ישיבת הצוות ב-Docs, ורוצה ממנו שלוש החלטות וטבלת משימות.', o: TOOLS, a: 3, why: 'הקובץ כבר פתוח מולה. <b>הכוכב</b> בפינה של Docs קורא אותו ומסכם, בלי להעלות שום דבר.' },
+    { r: 1, kind: 'איזה כלי?', q: 'כל יום ראשון אני עונה לאותן שאלות של הורים על הטיול, ורוצה שהתשובה תהיה כל פעם באותו מבנה ותסתיים ב"חסר:".', o: TOOLS, a: 1, why: 'משימה שחוזרת, באותה שיטה ובאותו פורמט, היא בדיוק <b>Skill</b>: ה"איך".' },
+    { r: 1, kind: 'איזה כלי?', q: 'צילמתי את הלוח המחיק בסוף הישיבה, ואני רוצה ממנו טבלה: מה, מי, עד מתי.', o: TOOLS, a: 0, why: '<b>צלם ושאל</b> ב-Gemini: מעלים את התמונה עם + ומבקשים טבלה. ובודקים שמות ותאריכים, כי בכתב יד הוא יכול לטעות.' },
+    { r: 1, kind: 'איזה כלי?', q: 'היועצת רוצה עוזר שמכיר את תוכנית הייעוץ ואת החוזרים, ושאפשר לשאול אותו כל מיני שאלות בתחום שלה.', o: TOOLS, a: 2, why: 'עוזר עם תפקיד וידע, לשיחה פתוחה על הרבה נושאים, הוא <b>Gem</b>: ה"מי".' },
+    { r: 1, kind: 'איזה כלי?', q: 'אני רוצה לבנות לוח של 10 שבועות מתוך תוכנית העבודה ששמורה לי ב-Drive.', o: TOOLS, a: 0, why: 'ב-<b>Gemini</b> כותבים <b>@</b> ובוחרים את תוכנית העבודה מה-Drive, ומבקשים לוח חדש.' },
+    // round 2: recipe
+    { r: 2, kind: 'מה חסר בהוראה?', q: 'בהוראה הזו לסקיל חסר רכיב אחד מהמתכון. איזה?', quote: '"אתה העוזר של רכזת שכבה י\', כותב להורים. כתוב בטון אדיב, עד 5 שורות, ובלי שמות תלמידים. סיים כל תשובה בשורה חסר:."', o: RECIPE, a: 1, why: 'לא כתוב <b>מאיפה עונים</b>. בלי "ענה רק לפי הקבצים המצורפים", הסקיל עלול להשלים פרטים מהידע הכללי שלו.' },
+    { r: 2, kind: 'מה חסר בהוראה?', q: 'ומה חסר כאן?', quote: '"אתה העוזר של רכז הביולוגיה, ובונה פעילויות למורי המקצוע. ענה רק לפי תוכנית הלימודים והמחוון המצורפים. בלי שמות תלמידים, עד חצי עמוד."', o: RECIPE, a: 3, why: 'חסר <b>סיום קבוע</b>. בלי שורת "חסר:" אין לכם רשימה של מה לבדוק לפני שמשתמשים בפעילות.' },
+    { r: 2, kind: 'מה חסר בהוראה?', q: 'והפעם?', quote: '"ענה רק לפי נוהל הטיולים המצורף. טון חם, עד 5 שורות, בלי הבטחות בשם ההנהלה. סיים בשורה חסר:."', o: RECIPE, a: 0, why: 'לא כתוב <b>מי אתה ובשביל מי</b>. הסקיל לא יודע אם הוא כותב להורים, למורים או לתלמידים, וזה משנה את כל התשובה.' },
+    // round 3: privacy
+    { r: 3, kind: 'מעלים או לא?', q: 'הודעת ווטסאפ של הורה: "הבן שלי, יואב מ-י\'3, אלרגי לבוטנים. מי יידע על זה בטיול?"', o: YESNO, a: 2, why: 'השאלה עצמה מצוינת לבדיקת הסקיל, אבל קודם <b>מוחקים את השם ואת הכיתה</b>. מה שנשאר: "הבן שלי אלרגי לבוטנים..."' },
+    { r: 3, kind: 'מעלים או לא?', q: 'קובץ אקסל עם ציוני כל השכבה במתמטיקה, כדי לזהות תלמידים בסיכון.', o: YESNO, a: 1, why: '<b>לא מעלים</b>. ציונים עם שמות הם מידע מזהה ורגיש. אפשר לעבוד עם נתונים מצרפיים, בלי שמות.' },
+    { r: 3, kind: 'מעלים או לא?', q: 'נוהל יציאה לטיולים של בית הספר, כקובץ ידע לסקיל.', o: YESNO, a: 0, why: '<b>מעלים</b>. נוהל הוא מסמך מדיניות בלי פרטים אישיים, ובדיוק בשביל זה יש קבצים בסקיל.' },
+    // bonus
+    { r: 4, kind: 'שאלת הבונוס', q: 'למה ביקשנו שכל תשובה של הסקיל תסתיים בשורה "חסר:"?', o: [['א', 'כדי שהתשובה תיראה מקצועית'], ['ב', 'כדי לדעת מה לבדוק לפני ששולחים, ושהסקיל לא ימציא'], ['ג', 'כי Google דורשת את זה'], ['ד', 'כדי שהתשובה תהיה ארוכה יותר']], a: 1, why: '"חסר:" היא <b>רשימת הבדיקה שלכם</b>. עדיף שהעוזר יודה שהוא לא יודע, מאשר שימציא כדי להשלים את התמונה.' },
+  ];
+  const ROUND_NAMES = { 1: 'סבב 1 · איזה כלי?', 2: 'סבב 2 · מה חסר בהוראה?', 3: 'סבב 3 · מעלים או לא?', 4: 'בונוס' };
+  const SECONDS = 20;
+  const main = document.getElementById('main'), scoreEl = document.getElementById('score'), roundEl = document.getElementById('round'), prog = document.getElementById('prog');
+  let i = -1, score = 0, answered = false, tick = null, left = SECONDS;
+
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function setScore() { scoreEl.textContent = score + ' נקודות'; }
+  function stopTimer() { clearInterval(tick); tick = null; }
+
+  function intro() {
+    i = -1; score = 0; setScore(); stopTimer(); prog.style.width = '0';
+    roundEl.textContent = 'אתגר הסיום';
+    main.innerHTML = `<section class="hero pop">
+      <h1>Gem, Skill או כוכב?</h1>
+      <p>אתגר הסיום של מפגש 3. עונים בצ'אט עם מספר התשובה, ואני לוחצת על התשובה של הרוב. כל תשובה נכונה שווה נקודה לכל הקבוצה.</p>
+      <div class="rounds"><span><b>1</b>איזה כלי?</span><span><b>2</b>מה חסר בהוראה?</span><span><b>3</b>מעלים או לא?</span><span><b>★</b>בונוס</span></div>
+      <button class="big" id="go" type="button">מתחילים</button>
+    </section>`;
+    document.getElementById('go').onclick = next;
+  }
+
+  function show() {
+    const it = Q[i]; answered = false; left = SECONDS;
+    roundEl.textContent = ROUND_NAMES[it.r] + ` · שאלה ${i + 1} מתוך ${Q.length}`;
+    prog.style.width = (i / Q.length * 100) + '%';
+    main.innerHTML = `<section class="q pop">
+        <span class="kind">${esc(it.kind)}</span>
+        <h2>${esc(it.q)}</h2>
+        ${it.quote ? `<div class="quote">${esc(it.quote)}</div>` : ''}
+      </section>
+      <div class="opts ${it.o.length === 3 ? 'three' : ''}">${it.o.map((o, k) => `<button class="opt" type="button" data-k="${k}"><span class="k">${k + 1}</span><span class="e">${o[0].length <= 2 && !/[א-ת0-9]/.test(o[0]) ? o[0] : ''}</span><span>${esc(o[1])}</span></button>`).join('')}</div>
+      <div class="bar"><span class="timer" id="timer">${SECONDS}</span><span class="hint">שניות לכתוב בצ'אט</span><span class="spacer" style="flex:1"></span><button class="ghost" id="skip" type="button">להראות תשובה</button></div>
+      <div class="reveal" id="reveal" hidden></div>
+      <div class="bar" id="nextbar" hidden><span class="spacer" style="flex:1"></span><button class="big" id="next" type="button">${i === Q.length - 1 ? 'לתוצאות' : 'השאלה הבאה'}</button></div>`;
+    main.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.k));
+    document.getElementById('skip').onclick = () => choose(-1);
+    document.getElementById('next').onclick = next;
+    stopTimer();
+    tick = setInterval(() => {
+      left--; const t = document.getElementById('timer'); if (!t) return stopTimer();
+      t.textContent = Math.max(left, 0); t.classList.toggle('low', left <= 5);
+      if (left <= 0) stopTimer();
+    }, 1000);
+  }
+
+  function choose(k) {
+    if (answered) return; answered = true; stopTimer();
+    const it = Q[i];
+    main.querySelectorAll('.opt').forEach(b => {
+      const n = +b.dataset.k; b.disabled = true;
+      if (n === it.a) b.classList.add('right'); else if (n === k) b.classList.add('wrong'); else b.classList.add('dim');
+    });
+    if (k === it.a) { score++; setScore(); }
+    const r = document.getElementById('reveal');
+    r.innerHTML = (k === it.a ? '✔ נכון! ' : k === -1 ? '' : '✘ לא הפעם. ') + it.why;
+    r.hidden = false; document.getElementById('nextbar').hidden = false;
+    document.getElementById('skip').hidden = true;
+    document.getElementById('next').focus();
+  }
+
+  function next() {
+    if (i >= 0 && !answered) return;
+    i++;
+    if (i >= Q.length) return end();
+    show();
+  }
+
+  function end() {
+    stopTimer(); prog.style.width = '100%'; roundEl.textContent = 'סוף האתגר';
+    const n = Q.length, pct = score / n;
+    const msg = pct >= .85 ? 'מוכנים לבנות סקילים בעצמכם.' : pct >= .6 ? 'כמעט שם. דף העזר יעזור בשאר.' : 'זה בדיוק בשביל זה יש לנו את דף העזר.';
+    main.innerHTML = `<section class="hero pop">
+      <h1>${score} מתוך ${n}</h1>
+      <p>${msg}</p>
+      <p><b style="color:#fff">ועכשיו:</b> איזו משימה שחוזרת אצלכם כל שבוע תעבור מעכשיו לסקיל? כתבו בצ'אט.</p>
+      <div class="rounds"><span>קודם המשימה, אחר כך הכלי.</span></div>
+      <button class="ghost" id="again" type="button">לשחק שוב</button>
+    </section>`;
+    document.getElementById('again').onclick = intro;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input, textarea')) return;
+    if (i >= 0 && i < Q.length && !answered && /^[1-4]$/.test(e.key)) { const k = +e.key - 1; if (k < Q[i].o.length) choose(k); }
+    else if (e.key === ' ' || e.key === 'Enter') {
+      if (i === -1) { e.preventDefault(); next(); }
+      else if (answered && i < Q.length) { e.preventDefault(); next(); }
+    }
+  });
+  intro();
+})();
+</script>
+</body>
+</html>
