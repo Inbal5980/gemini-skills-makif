@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Assistant:wght@400;600;700&display=swap">
 <style>
-/* Layout: one calm column (max 900px). Dark header band, then sections in the order of the session: pick a tool, Gem vs Skill, build, test, privacy. Same palette as the session-2 Notebook helper page. */
+/* Layout: one calm column (max 900px). Dark header band, then sections in the order of the session: the three tools, build, test, privacy. Same palette as the session-2 Notebook helper page. */
 :root {
   --bg: #F6F5FF;
   --surface: #FFFFFF;
@@ -201,7 +201,6 @@ footer .motto { font-family: var(--font-display); font-weight: 800; font-size: 2
     <img class="mark on-dark" src="logo_light.png" alt="">
     <nav class="jump" aria-label="ניווט בדף">
       <a href="#tools">שלושת הכלים</a>
-      <a href="#gem-skill">Gem או Skill</a>
       <a href="#recipe">מתכון לסקיל</a>
       <a href="#builder">בונים הוראות</a>
       <a href="#room">18 דקות בחדר</a>
@@ -245,36 +244,6 @@ footer .motto { font-family: var(--font-display); font-weight: 800; font-size: 2
   </div>
 </section>
 
-<section id="gem-skill" aria-labelledby="gs-h">
-  <div class="sec-head">
-    <h2 id="gs-h">Gem או Skill?</h2>
-    <p>שניהם נבנים פעם אחת ועובדים שוב ושוב. ההבדל הוא במה שהם שומרים.</p>
-  </div>
-  <div class="two">
-    <div class="side">
-      <span class="big">מי</span>
-      <h3>Gem: עוזר עם תפקיד</h3>
-      <ul>
-        <li>יודע מי הוא ובשביל מי הוא עובד</li>
-        <li>מכיר את הקבצים של התפקיד</li>
-        <li>מתאים לשיחה פתוחה על הרבה נושאים</li>
-      </ul>
-      <p class="where"><b>לדוגמה:</b> "העוזר של היועצת", שמכיר את תוכנית הייעוץ ואת החוזרים.</p>
-    </div>
-    <div class="side">
-      <span class="big">איך</span>
-      <h3>Skill: שיטת עבודה</h3>
-      <ul>
-        <li>מגדיר שלבים, כללים ופורמט קבוע</li>
-        <li>נשמר בין שיחות וזמין בכל שיחה עם @</li>
-        <li>מתאים למשימה אחת שחוזרת כל שבוע</li>
-      </ul>
-      <p class="where"><b>לדוגמה:</b> "בדיקת מטלה לפי המחוון", שמחזירה תמיד טבלה של קריטריון, ציון והערה.</p>
-    </div>
-  </div>
-  <p class="note">לא רואים "סקילים" בתפריט? בונים Gem. אותה תבנית הוראות מהדף הזה מתאימה לשניהם.</p>
-</section>
-
 <section id="recipe" aria-labelledby="recipe-h">
   <div class="sec-head">
     <h2 id="recipe-h">מתכון לסקיל טוב</h2>
@@ -295,7 +264,7 @@ footer .motto { font-family: var(--font-display); font-weight: 800; font-size: 2
 <section id="builder" aria-labelledby="builder-h">
   <div class="sec-head">
     <h2 id="builder-h">בונים את ההוראות</h2>
-    <p>ממלאים את השדות, וההוראות נכתבות למטה. מעתיקים ומדביקים בתיבת ההוראות של הסקיל או ה-Gem.</p>
+    <p>ממלאים את השדות, וההוראות נכתבות למטה. מעתיקים ומדביקים בתיבת ההוראות של הסקיל.</p>
   </div>
   <form class="builder" id="builder-form" autocomplete="off">
     <div class="form">
