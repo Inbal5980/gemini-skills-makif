@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>מפת הכלים לבעלי תפקידים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: one calm column (max 900px). Dark header band, then sections in the order of the session: pick a tool, Gem vs Skill, build, test, privacy. Same palette as the session-2 Notebook helper page. */
+:root {
+  --bg: #F6F5FF;
+  --surface: #FFFFFF;
+  --surface-2: #EFEDFF;
+  --ink: #1E1B4B;
+  --muted: #5B5A7A;
+  --line: #DCD8FF;
+  --violet: #6B5AF5;
+  --cyan: #2FA8DE;
+  --cyan-soft: #E3F5FF;
+  --band: #15123A;
+  --band-ink: #FFFFFF;
+  --band-muted: #B9C2E8;
+  --warn-bg: #FFF1F0;
+  --warn-ink: #9A2A1F;
+  --warn-line: #F5C7C2;
+  --ok: #1E8E5A;
+  --ok-bg: #E6F6EE;
+  --font-display: "Rubik", "Assistant", "Arial Hebrew", Arial, sans-serif;
+  --font-body: "Assistant", "Rubik", "Arial Hebrew", Arial, sans-serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #100D2E; --surface: #1B1745; --surface-2: #241F57; --ink: #EEECFF; --muted: #B3B0D6;
+    --line: #36307A; --violet: #9C90FF; --cyan: #72D4FF; --cyan-soft: #16325A; --band: #0A0822;
+    --band-ink: #FFFFFF; --band-muted: #B9C2E8; --warn-bg: #3A1820; --warn-ink: #FFB4AC; --warn-line: #6B2A33;
+    --ok: #5FD39A; --ok-bg: #163A2B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #100D2E; --surface: #1B1745; --surface-2: #241F57; --ink: #EEECFF; --muted: #B3B0D6;
+  --line: #36307A; --violet: #9C90FF; --cyan: #72D4FF; --cyan-soft: #16325A; --band: #0A0822;
+  --band-ink: #FFFFFF; --band-muted: #B9C2E8; --warn-bg: #3A1820; --warn-ink: #FFB4AC; --warn-line: #6B2A33;
+  --ok: #5FD39A; --ok-bg: #163A2B; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.6; direction: rtl; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--band); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; text-wrap: balance; margin: 0; }
+a { color: var(--violet); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 900px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap > *, .grid > *, .two > *, .form > * { min-width: 0; }
+
+/* header */
+.band { background: var(--band); color: var(--band-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.band .wrap { padding-block: 28px 22px; display: grid; gap: 10px; }
+.eyebrow { font-family: var(--font-display); font-size: 13px; letter-spacing: .06em; color: #72D4FF; font-weight: 700; }
+.band h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 800; }
+.band p { margin: 0; color: var(--band-muted); max-width: 62ch; }
+.band .logo { height: 42px; width: auto; display: block; margin-bottom: 8px; }
+
+/* sticky menu */
+.menu { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 6px 18px -14px rgba(30, 27, 75, .5); }
+.menu .wrap { display: flex; align-items: center; gap: 12px; padding-block: 8px; }
+.menu .mark { height: 26px; width: auto; flex: none; }
+.jump { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-block: 2px; min-width: 0; flex: 1; }
+.jump::-webkit-scrollbar { display: none; }
+.jump a { flex: none; color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.jump a:hover { border-color: var(--violet); }
+.jump a.on { background: var(--violet); border-color: var(--violet); color: #fff; }
+.totop { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: calc(18px + env(safe-area-inset-left, 0px)); z-index: 6; width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--violet); color: #fff; font-size: 22px; font-weight: 700; box-shadow: 0 8px 20px -8px rgba(30, 27, 75, .6); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.totop.show { opacity: 1; pointer-events: auto; }
+
+/* logo for light vs dark surfaces */
+.on-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .on-light { display: none; } :root:not([data-theme="light"]) .on-dark { display: block; } }
+:root[data-theme="dark"] .on-light { display: none; }
+:root[data-theme="dark"] .on-dark { display: block; }
+
+main .wrap { padding-block: 28px 64px; display: grid; gap: 40px; }
+section { display: grid; gap: 14px; scroll-margin-top: 70px; }
+.sec-head { display: grid; gap: 4px; }
+.sec-head h2 { font-size: 25px; font-weight: 800; }
+.sec-head p { margin: 0; color: var(--muted); max-width: 66ch; }
+
+/* need picker */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 600; text-align: start; }
+.chip[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); color: #fff; }
+.answer { background: var(--cyan-soft); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+
+/* tool cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 8px; align-content: start; transition: border-color .2s, box-shadow .2s; }
+.tool.hit { border-color: var(--violet); box-shadow: 0 0 0 3px color-mix(in srgb, var(--violet) 30%, transparent); }
+.tool h3 { font-size: 20px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.tool h3 small { font-family: var(--font-body); font-size: 14px; font-weight: 600; color: var(--muted); }
+.tool .when { margin: 0; }
+.where { font-size: 15px; color: var(--muted); margin: 0; }
+.where b { color: var(--ink); }
+
+/* prompts */
+.prompt { display: flex; gap: 10px; align-items: center; background: var(--surface-2); border-radius: 12px; padding: 8px 12px; }
+.prompt q { flex: 1; min-width: 0; quotes: "״" "״"; font-size: 16px; }
+.copy { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.copy.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+/* gem vs skill */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 620px) { .two { grid-template-columns: 1fr; } }
+.side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 8px; align-content: start; }
+.side .big { font-family: var(--font-display); font-size: 34px; font-weight: 800; color: var(--violet); line-height: 1; }
+.side ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.note { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+
+/* recipe */
+.recipe { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: r; }
+.recipe li { counter-increment: r; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; }
+.recipe li::before { content: counter(r); grid-row: span 2; font-family: var(--font-display); font-weight: 800; font-size: 22px; color: #fff; background: var(--violet); width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+.recipe b { font-family: var(--font-display); font-size: 18px; }
+.recipe span { color: var(--muted); }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 620px) { .vs { grid-template-columns: 1fr; } }
+.vs div { border-radius: 12px; padding: 12px 14px; }
+.vs .no { background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-line); }
+.vs .yes { background: var(--ok-bg); border: 1px solid var(--ok); }
+.vs strong { display: block; font-family: var(--font-display); }
+
+/* builder */
+.builder { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 16px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+@media (max-width: 620px) { .form { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 4px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-weight: 700; font-size: 15px; }
+.field .hint { font-size: 14px; color: var(--muted); }
+.field input, .field select, .field textarea { width: 100%; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 8px 10px; }
+.field textarea { resize: vertical; min-height: 64px; }
+.out-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.out-head h3 { font-size: 19px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--violet); background: var(--violet); color: #fff; border-radius: 999px; padding: 6px 16px; font-weight: 700; font-size: 15px; }
+.btn.ghost { background: transparent; color: var(--violet); }
+.btn.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+pre.out { margin: 0; white-space: pre-wrap; word-break: break-word; background: var(--surface-2); border-radius: 12px; padding: 14px 16px; font-family: var(--font-body); font-size: 16px; line-height: 1.7; }
+
+/* room steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: start; }
+.step input { width: 22px; height: 22px; margin-top: 4px; accent-color: var(--violet); }
+.step label { font-family: var(--font-display); font-weight: 700; font-size: 18px; cursor: pointer; }
+.step .how { grid-column: 2 / -1; color: var(--muted); font-size: 16px; }
+.step .min { font-family: var(--font-display); font-weight: 700; color: var(--violet); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.step.done { background: var(--surface-2); }
+.step.done label { text-decoration: line-through; text-decoration-color: var(--violet); }
+
+/* fix table */
+.fix { display: grid; gap: 8px; }
+.fix-row { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 6px; }
+.fix-row .sym { font-weight: 700; }
+
+/* privacy */
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 6px; }
+.warn ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.warn h3 { font-size: 20px; }
+.check { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.check li { display: flex; gap: 10px; align-items: baseline; }
+.check li::before { content: "✓"; color: var(--ok); font-weight: 800; }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 20px 36px; display: grid; gap: 4px; }
+footer p { margin: 0; color: var(--muted); font-size: 15px; }
+footer .flogo { height: 36px; width: auto; margin-bottom: 8px; }
+footer .motto { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--ink); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+
+<header class="band">
+  <div class="wrap">
+    <img class="logo" src="logo_light.png" alt="Inbal Ariely">
+    <span class="eyebrow">מקיף י' ראשון לציון · מפגש 3 מתוך 4</span>
+    <h1>Gemini, Skills והכוכב</h1>
+    <p>דף עזר לבעלי תפקידים: מה Gemini יודע לעשות עם החומרים שלכם, איך בונים סקיל משלכם, ומה הכוכב עושה בתוך הקבצים.</p>
+  </div>
+</header>
+
+<div class="menu">
+  <div class="wrap">
+    <img class="mark on-light" src="logo.png" alt="">
+    <img class="mark on-dark" src="logo_light.png" alt="">
+    <nav class="jump" aria-label="ניווט בדף">
+      <a href="#tools">שלושת הכלים</a>
+      <a href="#gem-skill">Gem או Skill</a>
+      <a href="#recipe">מתכון לסקיל</a>
+      <a href="#builder">בונים הוראות</a>
+      <a href="#room">18 דקות בחדר</a>
+      <a href="#test">בודקים ומתקנים</a>
+      <a href="#privacy">פרטיות</a>
+    </nav>
+  </div>
+</div>
+<button class="totop" id="totop" type="button" aria-label="חזרה לראש הדף">↑</button>
+
+<main>
+<div class="wrap">
+
+<section id="tools" aria-labelledby="tools-h">
+  <div class="sec-head">
+    <h2 id="tools-h">שלושת הכלים של היום</h2>
+    <p>לכל כלי: מה הוא עושה, איפה מוצאים אותו, ודוגמאות מבית הספר להעתקה.</p>
+  </div>
+  <div class="grid">
+    <article class="tool">
+      <h3>01 · Gemini לעומק <small>קבצים, @ וצלם ושאל</small></h3>
+      <p class="when">עובד עם החומרים שלכם: קובץ מהמחשב, קובץ מה-Drive, או צילום של דף או לוח.</p>
+      <p class="where"><b>איפה:</b> gemini.google.com · קובץ מצרפים עם + או עם @ ושם הקובץ מה-Drive · צילום מעלים עם +.</p>
+      <div class="prompt"><q>(@תוכנית עבודה) בנו לוח של 10 שבועות עד סוף המחצית: מטרה, פעילות ומשימה לכל שבוע.</q><button class="copy" type="button">העתקה</button></div>
+      <div class="prompt"><q>(צילום של פרוטוקול בכתב יד) הפוך לטבלת משימות: מה, מי, עד מתי.</q><button class="copy" type="button">העתקה</button></div>
+    </article>
+    <article class="tool">
+      <h3>02 · Skill <small>שיטת עבודה קבועה</small></h3>
+      <p class="when">מתכון למשימה שחוזרת: אותם שלבים, אותם כללים, אותו פורמט תשובה, בכל פעם.</p>
+      <p class="where"><b>איפה:</b> עוד ← התאמה אישית ← סקילים · בשיחה: @ ושם הסקיל.</p>
+      <div class="prompt"><q>מענה לפניות הורים לפי נוהל הטיולים, עד 5 שורות, שמסתיים תמיד בשורה "חסר:".</q><button class="copy" type="button">העתקה</button></div>
+    </article>
+    <article class="tool">
+      <h3>03 · הכוכב בפינה <small>בתוך Docs, Slides ו-Forms</small></h3>
+      <p class="when">עוזר לקובץ שפתוח מולכם. אותו כפתור, ותוצאה אחרת בכל כלי.</p>
+      <p class="where"><b>איפה:</b> כפתור Gemini בפינה העליונה של הקובץ.</p>
+      <div class="prompt"><q>(Docs, בפרוטוקול פתוח) סכמו לשלוש החלטות וטבלת משימות עם אחראים.</q><button class="copy" type="button">העתקה</button></div>
+      <div class="prompt"><q>(Slides, במצגת אסיפת הורים) צרו שקף שמסביר להורים את עיקרי @נוהל יציאה לטיולים.</q><button class="copy" type="button">העתקה</button></div>
+      <div class="prompt"><q>(Forms, טופס חדש) טופס אישור הורים לטיול שכבתי, לפי @נוהל יציאה לטיולים.</q><button class="copy" type="button">העתקה</button></div>
+    </article>
+  </div>
+</section>
+
+<section id="gem-skill" aria-labelledby="gs-h">
+  <div class="sec-head">
+    <h2 id="gs-h">Gem או Skill?</h2>
+    <p>שניהם נבנים פעם אחת ועובדים שוב ושוב. ההבדל הוא במה שהם שומרים.</p>
+  </div>
+  <div class="two">
+    <div class="side">
+      <span class="big">מי</span>
+      <h3>Gem: עוזר עם תפקיד</h3>
+      <ul>
+        <li>יודע מי הוא ובשביל מי הוא עובד</li>
+        <li>מכיר את הקבצים של התפקיד</li>
+        <li>מתאים לשיחה פתוחה על הרבה נושאים</li>
+      </ul>
+      <p class="where"><b>לדוגמה:</b> "העוזר של היועצת", שמכיר את תוכנית הייעוץ ואת החוזרים.</p>
+    </div>
+    <div class="side">
+      <span class="big">איך</span>
+      <h3>Skill: שיטת עבודה</h3>
+      <ul>
+        <li>מגדיר שלבים, כללים ופורמט קבוע</li>
+        <li>נשמר בין שיחות וזמין בכל שיחה עם @</li>
+        <li>מתאים למשימה אחת שחוזרת כל שבוע</li>
+      </ul>
+      <p class="where"><b>לדוגמה:</b> "בדיקת מטלה לפי המחוון", שמחזירה תמיד טבלה של קריטריון, ציון והערה.</p>
+    </div>
+  </div>
+  <p class="note">לא רואים "סקילים" בתפריט? בונים Gem. אותה תבנית הוראות מהדף הזה מתאימה לשניהם.</p>
+</section>
+
+<section id="recipe" aria-labelledby="recipe-h">
+  <div class="sec-head">
+    <h2 id="recipe-h">מתכון לסקיל טוב</h2>
+    <p>ארבעה דברים שכותבים בתיבת ההוראות. מתחילים ממשימה אחת קטנה וברורה.</p>
+  </div>
+  <ol class="recipe">
+    <li><b>מי אתה ובשביל מי</b><span>"אתה העוזר של רכזת שכבה י'. התשובות שלך נשלחות להורים ולמורים."</span></li>
+    <li><b>מאיפה עונים</b><span>"ענה רק לפי הקבצים המצורפים. אם המידע לא מופיע, כתוב שאין לך מידע."</span></li>
+    <li><b>כללים</b><span>טון, אורך, ומה אסור: שמות תלמידים, הבטחות בשם ההנהלה.</span></li>
+    <li><b>סיום קבוע</b><span>"סיים כל תשובה בשורה: חסר: ...". כך יודעים מה לבדוק לפני ששולחים.</span></li>
+  </ol>
+  <div class="vs">
+    <div class="no"><strong>לא כך</strong>"תענה להורים יפה."</div>
+    <div class="yes"><strong>אלא כך</strong>"אתה העוזר של רכזת שכבה י'. ענה רק לפי הקבצים, עד 5 שורות, וסיים ב'חסר:'."</div>
+  </div>
+</section>
+
+<section id="builder" aria-labelledby="builder-h">
+  <div class="sec-head">
+    <h2 id="builder-h">בונים את ההוראות</h2>
+    <p>ממלאים את השדות, וההוראות נכתבות למטה. מעתיקים ומדביקים בתיבת ההוראות של הסקיל או ה-Gem.</p>
+  </div>
+  <form class="builder" id="builder-form" autocomplete="off">
+    <div class="form">
+      <div class="field">
+        <label for="f-role">התפקיד שלי</label>
+        <input id="f-role" type="text" value="רכזת שכבה י'">
+      </div>
+      <div class="field">
+        <label for="f-aud">קהל היעד</label>
+        <select id="f-aud">
+          <option>הורים</option>
+          <option>מורי השכבה</option>
+          <option>הורים ומורים</option>
+          <option>תלמידים</option>
+          <option>הנהלה</option>
+          <option value="other">אחר</option>
+        </select>
+        <input id="f-aud-other" type="text" placeholder="כתבו את קהל היעד" hidden>
+        <span class="hint">מי יקרא את מה שהסקיל כותב.</span>
+      </div>
+      <div class="field full">
+        <label for="f-task">מה הסקיל עושה</label>
+        <input id="f-task" type="text" value="עונה לפניות על הטיול השכבתי לפי נוהל יציאה לטיולים">
+        <span class="hint">משימה אחת, במשפט אחד.</span>
+      </div>
+      <div class="field">
+        <label for="f-tone">טון</label>
+        <select id="f-tone">
+          <option>אדיב וחם</option>
+          <option>רשמי ומקצועי</option>
+          <option>קצר וענייני</option>
+          <option>מעודד ותומך</option>
+          <option value="other">אחר</option>
+        </select>
+        <input id="f-tone-other" type="text" placeholder="כתבו את הטון שמתאים לכם" hidden>
+      </div>
+      <div class="field">
+        <label for="f-len">אורך התשובה (לא חובה)</label>
+        <select id="f-len">
+          <option value="קצרה, עד 5 שורות">קצרה: עד 5 שורות</option>
+          <option value="בינונית, עד פסקה אחת">בינונית: עד פסקה אחת</option>
+          <option value="מפורטת">מפורטת</option>
+          <option value="">לא להגדיר</option>
+        </select>
+        <span class="hint">מתאים את התשובה למה שתעשו איתה, למשל הודעת ווטסאפ קצרה להורים.</span>
+      </div>
+      <div class="field full">
+        <label for="f-files">הקבצים שאצרף</label>
+        <input id="f-files" type="text" value="נוהל יציאה לטיולים, לוח אירועי השכבה">
+      </div>
+      <div class="field full">
+        <label for="f-extra">כלל נוסף שחשוב לי (לא חובה)</label>
+        <textarea id="f-extra">כשהתשובה להורים, כתוב בשפה פשוטה ובלי מונחים מקצועיים.</textarea>
+      </div>
+    </div>
+    <div class="out-head">
+      <h3>ההוראות שלכם</h3>
+      <div class="btns">
+        <button class="btn" type="button" id="copy-out">העתקת ההוראות</button>
+        <button class="btn ghost" type="button" id="reset">איפוס לדוגמה</button>
+      </div>
+    </div>
+    <pre class="out" id="out" aria-live="polite"></pre>
+  </form>
+</section>
+
+<section id="room" aria-labelledby="room-h">
+  <div class="sec-head">
+    <h2 id="room-h">18 דקות בחדר</h2>
+    <p>מסמנים כל שלב כשמסיימים. ההודעות מהמנחה יגיעו אחרי 6 ואחרי 15 דקות.</p>
+  </div>
+  <ol class="steps">
+    <li class="step"><input type="checkbox" id="s1"><label for="s1">בוחרים משימה וממלאים את התבנית</label><span class="min">6 דק'</span><span class="how">משימה אחת שחוזרת אצלכם כל שבוע. אפשר לקחת ממה שכתבתם במפגש 1.</span></li>
+    <li class="step"><input type="checkbox" id="s2"><label for="s2">בונים ומצרפים קבצים</label><span class="min">5 דק'</span><span class="how">עוד ← התאמה אישית ← סקילים ← יצירה ידנית. שם, תיאור, הדבקת ההוראות, קבצים.</span></li>
+    <li class="step"><input type="checkbox" id="s3"><label for="s3">בודקים על שאלה אמיתית</label><span class="min">4 דק'</span><span class="how">פותחים שיחה חדשה, כותבים @ ושם הסקיל, ומדביקים פנייה אמיתית מהשבוע, בלי פרטים מזהים.</span></li>
+    <li class="step"><input type="checkbox" id="s4"><label for="s4">משפרים משפט אחד ובודקים שוב</label><span class="min">3 דק'</span><span class="how">משהו לא עבד? בוחרים תיקון מהרשימה למטה, מוסיפים להוראות ושואלים שוב.</span></li>
+  </ol>
+</section>
+
+<section id="test" aria-labelledby="test-h">
+  <div class="sec-head">
+    <h2 id="test-h">בודקים ומתקנים</h2>
+    <p>מה לא עבד בתשובה? מעתיקים את המשפט המתאים ומוסיפים אותו לסוף ההוראות.</p>
+  </div>
+  <div class="fix">
+    <div class="fix-row"><span class="sym">הסקיל המציא פרטים שלא מופיעים בקבצים</span><div class="prompt"><q>אל תשלים מידע מהידע הכללי שלך. אם משהו לא מופיע בקבצים, כתוב אותו בשורת "חסר:".</q><button class="copy" type="button">העתקה</button></div></div>
+    <div class="fix-row"><span class="sym">התשובה ארוכה מדי</span><div class="prompt"><q>כתוב לכל היותר 5 שורות. בלי פתיח ובלי סיכום.</q><button class="copy" type="button">העתקה</button></div></div>
+    <div class="fix-row"><span class="sym">הטון לא מתאים</span><div class="prompt"><q>כתוב כמו שרכזת מנוסה כותבת להורים: אדיב, חם וברור, בגוף ראשון רבים.</q><button class="copy" type="button">העתקה</button></div></div>
+    <div class="fix-row"><span class="sym">אין שורת "חסר:" בסוף</span><div class="prompt"><q>חובה: השורה האחרונה בכל תשובה היא "חסר: ..." גם אם לא חסר דבר, ואז כתוב "חסר: אין".</q><button class="copy" type="button">העתקה</button></div></div>
+    <div class="fix-row"><span class="sym">הסקיל חזר על שם של תלמיד או של הורה</span><div class="prompt"><q>לעולם אל תכתוב שמות של תלמידים או הורים, גם אם הם מופיעים בהודעה שקיבלת.</q><button class="copy" type="button">העתקה</button></div></div>
+  </div>
+</section>
+
+<section id="privacy" aria-labelledby="privacy-h">
+  <div class="sec-head">
+    <h2 id="privacy-h">פרטיות ושימוש מושכל</h2>
+  </div>
+  <div class="warn">
+    <h3>לא עולה לכאן</h3>
+    <ul>
+      <li>שמות תלמידים, רשימות כיתה וציונים</li>
+      <li>מידע מהייעוץ ומשיחות רגישות</li>
+      <li>פרטים מזהים בהודעות של הורים: מוחקים לפני שמדביקים</li>
+    </ul>
+  </div>
+  <ul class="check">
+    <li>עובדים רק בחשבון של משרד החינוך. בודקים את החשבון בפינה העליונה.</li>
+    <li>קוראים כל תשובה לפני ששולחים. ה-AI עוזר לנסח, ואתם אחראים על מה שיוצא.</li>
+    <li>שורת "חסר:" היא רשימת הבדיקה שלכם לפני שליחה.</li>
+    <li>חוזרים להוראות של הסקיל מדי פעם: נוהל השתנה? מעדכנים גם את הקובץ.</li>
+  </ul>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img class="flogo on-light" src="logo.png" alt="Inbal Ariely">
+    <img class="flogo on-dark" src="logo_light.png" alt="Inbal Ariely">
+    <p class="motto">קודם המשימה, אחר כך הכלי.</p>
+    <p>השתלמות AI לבעלי תפקידים · מקיף י' ראשון לציון · עינבל אריאלי · השמות והתפריטים ב-Gemini משתנים מדי פעם.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  // copy helper with fallback to selecting the text
+  function copyText(text, btn, label) {
+    const done = () => { const old = label || btn.textContent; btn.textContent = 'הועתק'; btn.classList.add('done'); setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1600); };
+    const fallback = (el) => { if (!el) return; const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'סומן, העתיקו עם Ctrl+C'; };
+    try {
+      navigator.clipboard.writeText(text).then(done, () => fallback(btn.previousElementSibling || document.getElementById('out')));
+    } catch (e) { fallback(btn.previousElementSibling || document.getElementById('out')); }
+  }
+  document.querySelectorAll('.prompt .copy').forEach(b => b.addEventListener('click', () => copyText(b.previousElementSibling.textContent, b, 'העתקה')));
+
+  // instructions builder
+  const ids = ['f-role', 'f-aud', 'f-aud-other', 'f-task', 'f-tone', 'f-tone-other', 'f-len', 'f-files', 'f-extra'];
+  const el = Object.fromEntries(ids.map(i => [i, document.getElementById(i)]));
+  const defaults = Object.fromEntries(ids.map(i => [i, el[i].value]));
+  const out = document.getElementById('out');
+  const v = i => el[i].value.trim();
+  // a select with an "other" option uses the free-text field next to it
+  const pick = (sel, other, fallback) => v(sel) === 'other' ? (v(other) || fallback) : v(sel);
+  function syncOther() {
+    el['f-aud-other'].hidden = v('f-aud') !== 'other';
+    el['f-tone-other'].hidden = v('f-tone') !== 'other';
+  }
+  function build() {
+    syncOther();
+    const len = v('f-len');
+    const lines = [
+      'אתה העוזר של ' + (v('f-role') || '[התפקיד שלי]') + ' בתיכון מקיף י\' בראשון לציון.',
+      'המשימה שלך: ' + (v('f-task') || '[מה הסקיל עושה]') + '.',
+      'קהל היעד של התשובות שלך: ' + pick('f-aud', 'f-aud-other', '[קהל היעד]') + '.',
+      'ענה רק לפי הקבצים המצורפים' + (v('f-files') ? ' (' + v('f-files') + ')' : '') + '. אם המידע לא מופיע בהם, כתוב במפורש שאין לך מידע על כך, ואל תשלים פרטים מהידע הכללי שלך.',
+      'כתוב בעברית, בטון ' + pick('f-tone', 'f-tone-other', '[הטון]') + (len ? '. התשובה ' + len : '') + '.',
+      'לעולם אל תזכיר שמות של תלמידים או הורים ואל תבקש פרטים מזהים. אל תבטיח דבר בשם ההנהלה.'
+    ];
+    if (v('f-extra')) lines.push(v('f-extra'));
+    lines.push('סיים כל תשובה בשורה נפרדת: "חסר: ..." ופרט מה לא מצאת בקבצים ושווה לבדוק לפני ששולחים. אם לא חסר דבר, כתוב "חסר: אין".');
+    out.textContent = lines.join('\n');
+  }
+  try { const saved = JSON.parse(store.get('m3b2') || 'null'); if (saved) ids.forEach(i => { if (saved[i] != null) el[i].value = saved[i]; }); } catch (e) {}
+  ids.forEach(i => el[i].addEventListener('change', () => el[i].dispatchEvent(new Event('input'))));
+  ids.forEach(i => el[i].addEventListener('input', () => { build(); store.set('m3b2', JSON.stringify(Object.fromEntries(ids.map(k => [k, el[k].value])))); }));
+  document.getElementById('builder-form').addEventListener('submit', e => e.preventDefault());
+  document.getElementById('copy-out').addEventListener('click', e => copyText(out.textContent, e.currentTarget, 'העתקת ההוראות'));
+  document.getElementById('reset').addEventListener('click', () => { ids.forEach(i => el[i].value = defaults[i]); build(); store.set('m3b2', ''); });
+  build();
+
+  // sticky menu: highlight the section in view, show the back-to-top button
+  const links = [...document.querySelectorAll('.jump a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const top = document.getElementById('totop');
+  function onScroll() {
+    const y = window.scrollY + 90;
+    let cur = -1;
+    secs.forEach((s, i) => { if (s && s.offsetTop <= y) cur = i; });
+    links.forEach((a, i) => {
+      const on = i === cur;
+      if (on && !a.classList.contains('on')) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      a.classList.toggle('on', on);
+    });
+    top.classList.toggle('show', window.scrollY > 500);
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  top.addEventListener('click', () => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+
+  // room checklist
+  document.querySelectorAll('.step input').forEach(cb => {
+    if (store.get('m3-' + cb.id) === '1') { cb.checked = true; cb.closest('.step').classList.add('done'); }
+    cb.addEventListener('change', () => { cb.closest('.step').classList.toggle('done', cb.checked); store.set('m3-' + cb.id, cb.checked ? '1' : '0'); });
+  });
+})();
+</script>
+
+</body>
+</html>
