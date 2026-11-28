@@ -40,7 +40,7 @@
       <p>8 תרחישים מבית הספר. לכל אחד בוחרים את הכלי המתאים, ובסוף נראה מי על הפודיום.</p></section>
       <form class="panel in" id="f" autocomplete="off">
         <input class="inp" id="room" inputmode="numeric" maxlength="4" placeholder="קוד החדר (4 ספרות)" value="${esc(qsRoom)}" aria-label="קוד החדר">
-        <input class="inp" id="name" maxlength="24" placeholder="השם שיופיע בפודיום" aria-label="השם שלכם">
+        <input class="inp" id="name" maxlength="30" placeholder="שם מלא" aria-label="שם מלא">
         <button class="btn" type="submit">נכנסים ←</button>
         <p class="err" id="err"></p>
       </form>`;
@@ -49,7 +49,7 @@
       e.preventDefault();
       const r = document.getElementById('room').value.replace(/\D/g, ''), n = document.getElementById('name').value.trim(), err = document.getElementById('err');
       if (r.length !== 4) return err.textContent = 'קוד החדר הוא 4 ספרות';
-      if (!n) return err.textContent = 'כתבו שם';
+      if (!n) return err.textContent = "כתבו שם מלא";
       try {
         const j = await api({ action: 'join', room: r, name: n });
         room = r; pid = j.pid; name = j.name; picks = {}; save();

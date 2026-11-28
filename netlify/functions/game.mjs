@@ -37,7 +37,7 @@ export default async (req) => {
   }
 
   if (action === 'join') {
-    const name = clean(body.name, 24);
+    const name = clean(body.name, 30);
     if (!name) return json({ error: 'כתבו שם' }, 400);
     const pid = rid(8);
     await store.set(`p/${room}/${pid}/${encodeURIComponent(name)}`, '1');
