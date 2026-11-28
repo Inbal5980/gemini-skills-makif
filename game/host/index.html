@@ -127,7 +127,7 @@
     tag.textContent = `סוף האתגר · חדר ${room}`;
     main.innerHTML = `<section class="hero pop"><h1>טבלת המובילים</h1>
       <ol class="board">${top.map((s, i) => `<li><span class="rk">${i + 1}</span><span class="nm">${esc(s.name)}</span><span class="pt">${s.score}</span></li>`).join('') || '<li>אין תוצאות</li>'}</ol>
-      <p>הקבוצה ענתה נכון על ${all ? Math.round(right / all * 100) : 0}% מהשאלות.</p>
+      <p>${all ? Math.round(right / all * 100) : 0}% מהתשובות של הקבוצה היו נכונות.</p>
       <p><b style="color:#fff">ועכשיו:</b> איזו משימה שחוזרת אצלכם כל שבוע תעבור מעכשיו לסקיל? כתבו בצ'אט.</p>
       <button class="ghost" id="again" type="button">חדר חדש</button></section>`;
     document.getElementById('again').onclick = () => { room = ''; secret = ''; q = -1; phase = 'start'; startScreen(); };
