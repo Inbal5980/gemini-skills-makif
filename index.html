@@ -119,6 +119,13 @@ section { display: grid; gap: 14px; scroll-margin-top: 70px; }
 .side .big { font-family: var(--font-display); font-size: 34px; font-weight: 800; color: var(--violet); line-height: 1; }
 .side ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
 .note { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
+.ext { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 10px; }
+.ext-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ext-top h3 { font-size: 20px; }
+.ext .when, .ext .where, .ext .note { margin: 0; }
+.linkbtn { background: var(--violet); color: #fff; text-decoration: none; font-weight: 700; border-radius: 999px; padding: 8px 18px; white-space: nowrap; }
+.linkbtn:hover { filter: brightness(1.08); }
+.mini { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
 
 /* recipe */
 .recipe { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: r; }
@@ -202,6 +209,7 @@ footer .motto { font-family: var(--font-display); font-weight: 800; font-size: 2
     <nav class="jump" aria-label="ניווט בדף">
       <a href="#tools">שלושת הכלים</a>
       <a href="#recipe">מתכון לסקיל</a>
+      <a href="#ready">סקילים מוכנים</a>
       <a href="#builder">בונים הוראות</a>
       <a href="#room">18 דקות בחדר</a>
       <a href="#test">בודקים ומתקנים</a>
@@ -258,6 +266,29 @@ footer .motto { font-family: var(--font-display); font-weight: 800; font-size: 2
   <div class="vs">
     <div class="no"><strong>לא כך</strong>"תענה להורים יפה."</div>
     <div class="yes"><strong>אלא כך</strong>"אתה העוזר של רכזת שכבה י'. ענה רק לפי הקבצים, עד 5 שורות, וסיים ב'חסר:'."</div>
+  </div>
+</section>
+
+<section id="ready" aria-labelledby="ready-h">
+  <div class="sec-head">
+    <h2 id="ready-h">סקילים מוכנים למורים</h2>
+    <p>לא חייבים להתחיל מאפס. עומרי אירם ריכז מאגר חינמי של סקילים בעברית ל-Gemini, שאפשר להוריד, להעלות ולהתאים לבית הספר.</p>
+  </div>
+  <div class="ext">
+    <div class="ext-top">
+      <div>
+        <h3>סקילים למורים · Gemini Skills</h3>
+        <p class="where">חינם, בלי הרשמה · מאת עומרי אירם</p>
+      </div>
+      <a class="linkbtn" href="https://skills.omri-iram.co.il/" target="_blank" rel="noopener">למאגר הסקילים ←</a>
+    </div>
+    <p class="when">יש שם חומרי הוראה (דפי עבודה, לוחות בחירה, מערכי שיעור), כלים קטנים ב-Google Sheets, וחבילה לצוות הנהלה: סיכומי ישיבות צוות ומיון משימות.</p>
+    <ol class="mini">
+      <li>מורידים סקיל או חבילה (קובץ ZIP קטן).</li>
+      <li>מעלים אותו ל-Gemini פעם אחת.</li>
+      <li>מבקשים כרגיל. אם הסקיל לא מופעל לבד, כותבים @ ואת שם הסקיל.</li>
+    </ol>
+    <p class="note">טיפ: פתחו את ההוראות של סקיל מוכן ובדקו אותן לפי המתכון שלמעלה. אפשר להוסיף את הכללים של בית הספר ואת שורת "חסר:".</p>
   </div>
 </section>
 
